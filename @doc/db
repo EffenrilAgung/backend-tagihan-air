@@ -1,0 +1,97 @@
+// -- Master Data --
+// -- Authentication --
+https://dbdiagram.io/
+
+Table users {
+  id integer [primary key, increment]
+  name varchar
+  email varchar [unique]
+  password varchar
+  role varchar [default: 'admin', note: 'e.g., admin, operator']
+  foto_profile varchar [note: 'nullable, path gambar profile']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table tarif {
+  id integer [primary key, increment]
+  nama_kategori varchar [note: 'e.g., Tarif Dasar, Tarif Premium']
+  harga_per_m3 integer [note: 'e.g., 7090, 8060']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table pelanggan {
+  id integer [primary key, increment]
+  id_pelanggan varchar [unique, note: 'e.g., C001, C002']
+  nama varchar
+  no_hp varchar [note: 'nullable']
+  tarif_id integer
+  is_active boolean [default: true, note: 'Untuk handle rumah kosong']
+  created_at timestamp
+  updated_at timestamp
+}
+
+// -- Transaksional --
+
+Table customer_usages {
+  id integer [primary key, increment]
+  customer_id integer
+  tanggal_pencatatan date
+  
+  // Data Meteran
+  meter_awal integer
+  meter_akhir integer
+  pemakaian_m3 integer
+  
+  // Komponen Biaya (Snapshot)
+  tarif_saat_ini integer [note: 'Harga per m3 saat itu dicatat agar tidak berubah jika master tarif diupdate']
+  total_tagihan_dasar integer [note: 'pemakaian_m3 * tarif_saat_ini']
+  
+  // Penyesuaian & Denda
+  denda_persen decimal [note: 'nullable, e.g., 0.1 untuk 10%']
+  hasil_pembulatan integer [note: 'nullable']
+  hasil_setelah_denda integer [note: 'nullable']
+  
+  // Multimedia & Status
+  foto_meteran_path varchar [note: 'nullable, path gambar OCR']
+  status_bayar boolean [default: false]
+  
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table pdam_records {
+  id integer [primary key, increment]
+  periode_bulan varchar [note: 'e.g., Januari 2026']
+  meter_lalu integer
+  meter_kini integer
+  total_pemakaian_satuan integer
+  jumlah_tagihan_rp integer
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table monthly_reports {
+  id integer [primary key, increment]
+  periode_bulan varchar [unique, note: 'e.g., 2026-02']
+  pdam_record_id integer [note: 'Link ke tagihan induk PDAM']
+  
+  // Agregasi Pelanggan
+  total_pemakaian_pelanggan_m3 integer
+  total_tagihan_pelanggan_rp integer
+  
+  // HASIL SELISIH (Loss/Result)
+  selisih_pemakaian_m3 integer [note: 'Air yg hilang/mengendap/dipakai sendiri']
+  selisih_keuangan_rp integer [note: 'Tagihan PDAM - Total Tagihan Pelanggan']
+  
+  catatan varchar [note: 'nullable']
+  created_at timestamp
+  updated_at timestamp
+}
+
+// -- Relasi (Relationships) --
+
+Ref: pelanggan.tarif_id > tarif.id // One-to-Many
+Ref: customer_usages.customer_id > pelanggan.id // One-to-Many
+Ref: monthly_reports.pdam_record_id - pdam_records.id
