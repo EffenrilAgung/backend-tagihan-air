@@ -30,9 +30,18 @@ class UpdateProfileRequest extends FormRequest
             ],
             'current_password' => ['required_with:password', 'string'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-            'foto_profil' => ['nullable', 'image', 'max:2048'],
+            'foto_profil' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
             'remove_foto' => ['sometimes', 'boolean'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('remove_foto')) {
+            $this->merge([
+                'remove_foto' => filter_var($this->input('remove_foto'), FILTER_VALIDATE_BOOLEAN),
+            ]);
+        }
     }
 
     /**
@@ -49,6 +58,7 @@ class UpdateProfileRequest extends FormRequest
             'password.min' => 'Password baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'foto_profil.image' => 'Foto profil harus berupa gambar.',
+            'foto_profil.mimes' => 'Format foto profil harus JPEG atau PNG.',
             'foto_profil.max' => 'Ukuran foto profil maksimal 2 MB.',
         ];
     }

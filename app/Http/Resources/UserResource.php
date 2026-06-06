@@ -17,9 +17,7 @@ class UserResource extends JsonResource
             'nama' => $this->nama,
             'email' => $this->email,
             'peran' => $this->peran,
-            'foto_profil' => $this->foto_profil
-                ? asset('storage/' . ltrim($this->foto_profil, '/'))
-                : null,
+            'foto_profil' => $this->foto_profil,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

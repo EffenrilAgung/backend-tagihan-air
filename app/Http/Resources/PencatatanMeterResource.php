@@ -18,7 +18,7 @@ class PencatatanMeterResource extends JsonResource
             'id' => $this->id,
             'pelanggan_id' => $this->pelanggan_id,
             'pelanggan' => new PelangganResource($this->whenLoaded('pelanggan')),
-            'tanggal_pencatatan' => $this->tanggal_pencatatan,
+            'tanggal_pencatatan' => $this->tanggal_pencatatan?->format('Y-m-d'),
             'meter_awal' => $this->meter_awal,
             'meter_akhir' => $this->meter_akhir,
             'pemakaian_m3' => $this->pemakaian_m3,

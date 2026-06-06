@@ -22,10 +22,10 @@ use Illuminate\Support\Facades\Route;
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 
 // Rute yang membutuhkan autentikasi
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
-    Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
+    Route::match(['put', 'post'], '/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
 
     // Master Data - Tarif
     Route::get('/tarif', [TarifController::class, 'index'])->name('tarif.index');
@@ -43,12 +43,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Transaksi - Pencatatan Meter & OCR
     Route::get('/pencatatan-meter', [PencatatanMeterController::class, 'index'])->name('pencatatan-meter.index');
-    Route::post('/pencatatan-meter', [PencatatanMeterController::class, 'store'])->name('pencatatan-meter.store');
+    Route::post('/pencatatan-meter', [PencatatanMeterController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('pencatatan-meter.store');
     Route::get('/pencatatan-meter/{pencatatan_meter}', [PencatatanMeterController::class, 'show'])->name('pencatatan-meter.show');
     Route::put('/pencatatan-meter/{pencatatan_meter}', [PencatatanMeterController::class, 'update'])->name('pencatatan-meter.update');
     Route::delete('/pencatatan-meter/{pencatatan_meter}', [PencatatanMeterController::class, 'destroy'])->name('pencatatan-meter.destroy');
     Route::get('/pelanggan/{pelanggan}/pencatatan-meter', [PencatatanMeterController::class, 'byPelanggan'])->name('pencatatan-meter.by-pelanggan');
-    Route::post('/ocr-upload', [PencatatanMeterController::class, 'ocrUpload'])->name('ocr.upload');
+    Route::post('/ocr-upload', [PencatatanMeterController::class, 'ocrUpload'])
+        ->middleware('throttle:10,1')
+        ->name('ocr.upload');
 
     // Transaksi — Pembayaran (segmen tetap harus sebelum {pembayaran})
     Route::get('/pembayaran/unpaid-bills', [PembayaranController::class, 'unpaidBills'])->name('pembayaran.unpaid-bills');

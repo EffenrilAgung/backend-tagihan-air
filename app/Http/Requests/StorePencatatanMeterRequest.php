@@ -51,7 +51,7 @@ class StorePencatatanMeterRequest extends FormRequest
             'meter_akhir.gte' => 'Meter akhir tidak boleh kurang dari meter awal.',
             'foto_meteran.image' => 'Foto meteran harus berupa gambar.',
             'foto_meteran.mimes' => 'Format foto harus jpeg, png, atau jpg.',
-            'foto_meteran.max' => 'Ukuran foto maksimal yyy 10MB.',
+            'foto_meteran.max' => 'Ukuran foto maksimal 10 MB.',
         ];
     }
 }

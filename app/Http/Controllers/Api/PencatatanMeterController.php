@@ -127,20 +127,23 @@ class PencatatanMeterController extends Controller
         $foto = $request->file('foto_meteran');
         $path = $foto->store('foto-meteran/ocr', 'public');
 
-        // Mock proses OCR
-        $ocrResult = $this->pencatatanMeterService->processOcr($path);
+        try {
+            $ocrResult = $this->pencatatanMeterService->processOcr($path);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Foto berhasil diproses OCR.',
-            'data' => [
-                'foto_path' => asset('storage/' . $path),
-                'meter_awal' => $ocrResult['meter_awal'],
-                'meter_akhir' => $ocrResult['meter_akhir'],
-                'confidence' => $ocrResult['confidence'],
-                'catatan' => 'Hasil OCR masih berupa mock. Integrasi dengan API OCR pihak ketiga dapat ditambahkan kemudian.',
-            ],
-        ]);
+            return response()->json([
+                'success' => true,
+                'message' => 'Foto berhasil diproses OCR.',
+                'data' => [
+                    'foto_path' => asset('storage/' . $path),
+                    'meter_awal' => $ocrResult['meter_awal'],
+                    'meter_akhir' => $ocrResult['meter_akhir'],
+                    'confidence' => $ocrResult['confidence'],
+                    'catatan' => 'Hasil OCR masih berupa mock. Integrasi dengan API OCR pihak ketiga dapat ditambahkan kemudian.',
+                ],
+            ]);
+        } finally {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     /**

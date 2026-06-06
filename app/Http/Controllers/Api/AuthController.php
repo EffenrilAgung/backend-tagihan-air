@@ -65,7 +65,7 @@ class AuthController extends Controller
     {
         $user = $this->authService->updateProfile(
             $request->user(),
-            $request->safe()->except(['foto_profil', 'current_password']),
+            $request->safe()->except(['foto_profil']),
             $request->file('foto_profil')
         );
 
