@@ -47,7 +47,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
         ->middleware('throttle:20,1')
         ->name('pencatatan-meter.store');
     Route::get('/pencatatan-meter/{pencatatan_meter}', [PencatatanMeterController::class, 'show'])->name('pencatatan-meter.show');
-    Route::put('/pencatatan-meter/{pencatatan_meter}', [PencatatanMeterController::class, 'update'])->name('pencatatan-meter.update');
+    Route::match(['put', 'post'], '/pencatatan-meter/{pencatatan_meter}', [PencatatanMeterController::class, 'update'])->name('pencatatan-meter.update');
     Route::delete('/pencatatan-meter/{pencatatan_meter}', [PencatatanMeterController::class, 'destroy'])->name('pencatatan-meter.destroy');
     Route::get('/pelanggan/{pelanggan}/pencatatan-meter', [PencatatanMeterController::class, 'byPelanggan'])->name('pencatatan-meter.by-pelanggan');
     Route::post('/ocr-upload', [PencatatanMeterController::class, 'ocrUpload'])

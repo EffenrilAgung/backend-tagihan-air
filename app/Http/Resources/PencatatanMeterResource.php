@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class PencatatanMeterResource extends JsonResource
 {
@@ -28,7 +29,7 @@ class PencatatanMeterResource extends JsonResource
             'hasil_pembulatan' => $this->hasil_pembulatan,
             'hasil_setelah_denda' => $this->hasil_setelah_denda,
             'foto_meteran_path' => $this->foto_meteran_path
-                ? asset('storage/' . $this->foto_meteran_path)
+                ? Storage::disk('public')->url($this->foto_meteran_path)
                 : null,
             'status_bayar' => $this->status_bayar,
             'created_at' => $this->created_at,

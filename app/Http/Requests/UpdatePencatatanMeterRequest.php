@@ -2,16 +2,24 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesPencatatanMeter;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePencatatanMeterRequest extends FormRequest
 {
+    use ValidatesPencatatanMeter;
+
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->preparePencatatanMeterInput();
     }
 
     /**
@@ -23,10 +31,10 @@ class UpdatePencatatanMeterRequest extends FormRequest
     {
         return [
             'pelanggan_id' => ['sometimes', 'required', 'integer', 'exists:pelanggan,id'],
-            'tanggal_pencatatan' => ['sometimes', 'required', 'date', 'before_or_equal:today'],
+            'tanggal_pencatatan' => $this->tanggalPencatatanRules(required: false),
             'meter_awal' => ['sometimes', 'required', 'integer', 'min:0'],
             'meter_akhir' => ['sometimes', 'required', 'integer', 'min:0', 'gte:meter_awal'],
-            'foto_meteran' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:10240'],
+            'foto_meteran' => $this->fotoMeteranRules(),
             'status_bayar' => ['sometimes', 'boolean'],
         ];
     }
@@ -38,22 +46,8 @@ class UpdatePencatatanMeterRequest extends FormRequest
      */
     public function messages(): array
     {
-        return [
-            'pelanggan_id.required' => 'Pelanggan wajib dipilih.',
-            'pelanggan_id.exists' => 'Pelanggan tidak valid.',
-            'tanggal_pencatatan.required' => 'Tanggal pencatatan wajib diisi.',
-            'tanggal_pencatatan.date' => 'Format tanggal tidak valid.',
-            'tanggal_pencatatan.before_or_equal' => 'Tanggal pencatatan tidak boleh melebihi hari ini.',
-            'meter_awal.required' => 'Meter awal wajib diisi.',
-            'meter_awal.integer' => 'Meter awal harus berupa angka.',
-            'meter_awal.min' => 'Meter awal tidak boleh negatif.',
-            'meter_akhir.required' => 'Meter akhir wajib diisi.',
-            'meter_akhir.integer' => 'Meter akhir harus berupa angka.',
-            'meter_akhir.gte' => 'Meter akhir tidak boleh kurang dari meter awal.',
-            'foto_meteran.image' => 'Foto meteran harus berupa gambar.',
-            'foto_meteran.mimes' => 'Format foto harus jpeg, png, atau jpg.',
-            'foto_meteran.max' => 'Ukuran foto maksimal 10 MB.',
+        return array_merge($this->pencatatanMeterMessages(), [
             'status_bayar.boolean' => 'Status bayar harus berupa boolean.',
-        ];
+        ]);
     }
 }
