@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Repositories\Interfaces\AuthRepositoryInterface;
+use App\Support\AuditLogger;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
@@ -21,6 +22,8 @@ class AuthService
         $user = $this->authRepository->findByEmail($credentials['email']);
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            AuditLogger::log('auth.login.failed', null, ['email' => $credentials['email']]);
+
             throw ValidationException::withMessages([
                 'email' => ['Email atau password salah.'],
             ]);
@@ -53,7 +56,7 @@ class AuthService
                     'current_password' => ['Password saat ini tidak sesuai.'],
                 ]);
             }
-            $user->password = $data['password'];
+            $user->password = Hash::make($data['password']);
         }
 
         if (! empty($data['remove_foto'])) {

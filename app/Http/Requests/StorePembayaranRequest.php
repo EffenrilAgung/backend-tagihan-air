@@ -2,16 +2,19 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\AuthorizesApiAccess;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePembayaranRequest extends FormRequest
 {
+    use AuthorizesApiAccess;
+
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->userIsAuthenticated();
     }
 
     /**

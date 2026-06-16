@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PembayaranByPeriodeRequest;
 use App\Http\Requests\StorePembayaranRequest;
 use App\Http\Resources\PembayaranResource;
 use App\Services\PembayaranService;
+use App\Support\AuditLogger;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class PembayaranController extends Controller
 {
@@ -79,6 +80,8 @@ class PembayaranController extends Controller
         try {
             $this->pembayaranService->delete($id);
 
+            AuditLogger::log('pembayaran.deleted', request()->user(), ['pembayaran_id' => $id]);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Pembayaran berhasil dihapus dan status tagihan dikembalikan.',
@@ -135,16 +138,11 @@ class PembayaranController extends Controller
     /**
      * Get payments by date range.
      */
-    public function byPeriode(Request $request): JsonResponse
+    public function byPeriode(PembayaranByPeriodeRequest $request): JsonResponse
     {
-        $request->validate([
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-        ]);
-
         $pembayaran = $this->pembayaranService->getByPeriode(
-            $request->input('start_date'),
-            $request->input('end_date')
+            $request->validated('start_date'),
+            $request->validated('end_date')
         );
 
         return response()->json([

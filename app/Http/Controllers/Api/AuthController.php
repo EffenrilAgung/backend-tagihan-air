@@ -7,6 +7,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Services\AuthService;
+use App\Support\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,6 +24,8 @@ class AuthController extends Controller
     {
         $result = $this->authService->login($request->validated());
 
+        AuditLogger::log('auth.login.success', $result['user']);
+
         return response()->json([
             'success' => true,
             'message' => 'Login berhasil.',
@@ -38,7 +41,10 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $user = $request->user();
+        $this->authService->logout($user);
+
+        AuditLogger::log('auth.logout', $user);
 
         return response()->json([
             'success' => true,

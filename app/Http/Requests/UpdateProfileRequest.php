@@ -2,14 +2,17 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\AuthorizesApiAccess;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
 {
+    use AuthorizesApiAccess;
+
     public function authorize(): bool
     {
-        return true;
+        return $this->userIsAuthenticated();
     }
 
     /**

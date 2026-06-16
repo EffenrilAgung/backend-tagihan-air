@@ -2,16 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\AuthorizesApiAccess;
 use Illuminate\Foundation\Http\FormRequest;
 
 class OcrUploadRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+    use AuthorizesApiAccess;
+
     public function authorize(): bool
     {
-        return true;
+        return $this->userIsAuthenticated();
     }
 
     /**

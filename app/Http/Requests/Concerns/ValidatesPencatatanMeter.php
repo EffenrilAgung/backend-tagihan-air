@@ -6,8 +6,8 @@ use Illuminate\Support\Carbon;
 
 trait ValidatesPencatatanMeter
 {
-    /** Ukuran maks. upload foto meteran (kilobyte, Laravel `max` rule). 100 MB = 102400 KB. */
-    protected const FOTO_METERAN_MAX_KB = 102400;
+    /** Ukuran maks. upload foto meteran (kilobyte). 10 MB = 10240 KB. */
+    protected const FOTO_METERAN_MAX_KB = 10240;
 
     protected function preparePencatatanMeterInput(): void
     {
@@ -33,6 +33,9 @@ trait ValidatesPencatatanMeter
         return [
             'nullable',
             'file',
+            'image',
+            'mimes:jpeg,jpg,png,webp',
+            'mimetypes:image/jpeg,image/png,image/webp',
             'max:'.self::FOTO_METERAN_MAX_KB,
         ];
     }
@@ -80,7 +83,10 @@ trait ValidatesPencatatanMeter
             'meter_akhir.integer' => 'Meter akhir harus berupa angka.',
             'meter_akhir.gte' => 'Meter akhir tidak boleh kurang dari meter awal.',
             'foto_meteran.file' => 'Foto meteran harus berupa file.',
-            'foto_meteran.max' => 'Ukuran foto maksimal 100 MB.',
+            'foto_meteran.image' => 'Foto meteran harus berupa gambar.',
+            'foto_meteran.mimes' => 'Format foto harus JPEG, PNG, atau WebP.',
+            'foto_meteran.mimetypes' => 'Format foto harus JPEG, PNG, atau WebP.',
+            'foto_meteran.max' => 'Ukuran foto maksimal 10 MB.',
         ];
     }
 }

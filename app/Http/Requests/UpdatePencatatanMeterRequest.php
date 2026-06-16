@@ -2,19 +2,20 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\AuthorizesApiAccess;
 use App\Http\Requests\Concerns\ValidatesPencatatanMeter;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePencatatanMeterRequest extends FormRequest
 {
-    use ValidatesPencatatanMeter;
+    use AuthorizesApiAccess, ValidatesPencatatanMeter;
 
     /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->userIsAuthenticated();
     }
 
     protected function prepareForValidation(): void

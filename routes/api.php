@@ -18,8 +18,15 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Health check — publik, tanpa autentikasi (dipakai frontend untuk cek koneksi backend)
+Route::get('/health', fn () => response()->json(['success' => true, 'message' => 'OK']))
+    ->middleware('throttle:30,1')
+    ->name('health');
+
 // Rute autentikasi publik
-Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('login');
 
 // Rute yang membutuhkan autentikasi
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
@@ -27,12 +34,14 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
     Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
     Route::match(['put', 'post'], '/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
 
-    // Master Data - Tarif
+    // Master Data - Tarif (mutasi hanya admin)
     Route::get('/tarif', [TarifController::class, 'index'])->name('tarif.index');
-    Route::post('/tarif', [TarifController::class, 'store'])->name('tarif.store');
     Route::get('/tarif/{tarif}', [TarifController::class, 'show'])->name('tarif.show');
-    Route::put('/tarif/{tarif}', [TarifController::class, 'update'])->name('tarif.update');
-    Route::delete('/tarif/{tarif}', [TarifController::class, 'destroy'])->name('tarif.destroy');
+    Route::middleware('admin')->group(function () {
+        Route::post('/tarif', [TarifController::class, 'store'])->name('tarif.store');
+        Route::put('/tarif/{tarif}', [TarifController::class, 'update'])->name('tarif.update');
+        Route::delete('/tarif/{tarif}', [TarifController::class, 'destroy'])->name('tarif.destroy');
+    });
 
     // Master Data - Pelanggan
     Route::get('/pelanggan', [PelangganController::class, 'index'])->name('pelanggan.index');

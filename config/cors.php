@@ -16,10 +16,7 @@ return [
 
     'allowed_origins_patterns' => array_values(array_filter(array_map(
         'trim',
-        explode(',', env(
-            'CORS_ALLOWED_ORIGINS_PATTERNS',
-            '#^http://localhost:\d+$#,#^http://127\.0\.0\.1:\d+$#',
-        )),
+        explode(',', env('CORS_ALLOWED_ORIGINS_PATTERNS', '')),
     ))),
 
     'allowed_headers' => ['*'],
